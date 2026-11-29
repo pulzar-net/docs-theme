@@ -34,6 +34,8 @@ const list = [
 	{ id: 'matter-bridge', area: 'radio', docs: true, description: 'Matter controller and Matter to MQTT bridge', stack: ['matter', 'thread', 'rust', 'mqtt'], packages: [{ registry: 'github' }] },
 	{ id: 'zigbee-codec-catalog', area: 'devices', docs: true, description: 'Zigbee device definitions from zigbee-herdsman-converters, as data', stack: ['zigbee', 'typescript'], packages: [{ registry: 'github' }] },
 	{ id: 'zwave-config-catalog', area: 'devices', description: "Z-Wave JS's device configuration lookup as one script for any JavaScript engine", stack: ['zwave', 'typescript'], packages: [{ registry: 'github' }] },
+	{ id: 'pulzr-codec', area: 'devices', docs: true, description: 'Sandboxed WebAssembly runtime and CLI for IoT device codecs, in JavaScript and Rust, with a versioned host API', stack: ['webassembly', 'rust', 'javascript'], packages: [{ registry: 'github' }] },
+	{ id: 'community-ip-codecs', area: 'devices', description: "The index of community codecs for devices on a LAN, each from its author's repository", stack: ['javascript'] },
 	{ id: 'codec-test', area: 'devices', description: 'Run LoRaWAN payload codecs as ChirpStack and The Things Stack do, against their test vectors', stack: ['lorawan', 'javascript'] },
 	{ id: 'oui', area: 'devices', description: 'MAC address vendor lookup as small static files, rebuilt weekly from the IEEE registries', stack: ['python', 'javascript'] },
 	{ id: 'pulzr-sdk', area: 'build', docs: 'https://app.pulzr.net/docs/sdks', description: 'Python and TypeScript SDKs for the Pulzr API', stack: ['python', 'typescript'], packages: [{ registry: 'pypi', name: 'pulzr' }, { registry: 'npm', name: '@pulzr/sdk' }] },
