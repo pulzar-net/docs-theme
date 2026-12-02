@@ -39,6 +39,7 @@ const list = [
 	{ id: 'codec-test', area: 'devices', description: 'Run LoRaWAN payload codecs as ChirpStack and The Things Stack do, against their test vectors', stack: ['lorawan', 'javascript'] },
 	{ id: 'oui', area: 'devices', description: 'MAC address vendor lookup as small static files, rebuilt weekly from the IEEE registries', stack: ['python', 'javascript'] },
 	{ id: 'pulzr-sdk', area: 'build', docs: 'https://app.pulzr.net/docs/sdks', description: 'Python and TypeScript SDKs for the Pulzr API', stack: ['python', 'typescript'], packages: [{ registry: 'pypi', name: 'pulzr' }, { registry: 'npm', name: '@pulzr/sdk' }] },
+	{ id: 'pulzr-net-zephyr', area: 'build', docs: true, description: 'Zephyr module that makes an application a Pulzr Net IP device over MQTT 5', stack: ['zephyr', 'mqtt', 'c'] },
 	{ id: 'pulzr-package-sdk', area: 'build', docs: true, description: 'SDK for sandboxed gateway packages', stack: ['rust', 'webassembly', 'python'], packages: [{ registry: 'crates', name: 'pulzr-package' }, { registry: 'pypi', name: 'pulzr-pkg' }] },
 	{ id: 'connectivity-1nce', area: 'build', description: '1NCE IoT SIMs as a carrier driver: a sandboxed package on the Pulzr package SDK', stack: ['rust', 'webassembly'], packages: [{ registry: 'github' }] },
 	{ id: 'pulzr-ui', area: 'build', description: "The consoles' design language: tokens, status, radio icons, device images and the ports diagram", stack: ['typescript'], packages: [{ registry: 'github' }] },

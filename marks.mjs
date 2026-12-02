@@ -156,6 +156,12 @@ export const marks = {
 		notice: 'MQTT is an OASIS standard.',
 		policy: 'https://mqtt.org/',
 	},
+	zephyr: {
+		name: 'Zephyr',
+		owner: 'The Linux Foundation',
+		notice: 'Zephyr is a trademark of The Linux Foundation.',
+		policy: 'https://www.linuxfoundation.org/legal/trademark-usage',
+	},
 	// Not trademarks: listed so projects can name them like the rest.
 	c: { name: 'C' },
 	shell: { name: 'Shell' },
