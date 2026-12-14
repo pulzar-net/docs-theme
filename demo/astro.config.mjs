@@ -1,5 +1,6 @@
-// The theme's own demo and test site: every component, both themes. Built in
-// CI, and what the screenshots in the README are taken from.
+// The theme's own demo and test site: every component, the header's tabs and
+// the API reference page, in both color schemes. Built in CI, and what the
+// screenshots in the README are taken from.
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { pulzarPlugins } from '../index.mjs';
@@ -12,12 +13,29 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'docs-theme',
-			description: 'The shared Starlight theme for Pulzr open-source projects.',
-			plugins: pulzarPlugins({ project: 'docs-theme', siteDir: 'demo', linkExclude: ['/docs-theme/asyncapi-sample.json'] }),
-			sidebar: [
-				{ label: 'Start here', items: ['guides', 'guides/getting-started'] },
-				{ label: 'Components', items: ['components', 'mqtt-reference'] },
-			],
+			description: 'The shared Starlight theme for Pulzr docs sites.',
+			plugins: pulzarPlugins({
+				project: 'docs-theme',
+				linkExclude: ['/docs-theme/asyncapi-sample.json', '/docs-theme/openapi-sample.json'],
+				tabs: [
+					{
+						label: 'Guides',
+						link: '/docs-theme/guides.html',
+						items: [{ label: 'Start here', items: ['guides', 'guides/getting-started'] }],
+					},
+					{
+						label: 'Components',
+						link: '/docs-theme/components.html',
+						items: [{ label: 'Components', items: ['components', 'mqtt-reference'] }],
+					},
+				],
+				api: {
+					sources: [
+						{ title: 'HTTP API', url: '/docs-theme/openapi-sample.json' },
+						{ title: 'MQTT', url: '/docs-theme/asyncapi-sample.json' },
+					],
+				},
+			}),
 		}),
 	],
 });

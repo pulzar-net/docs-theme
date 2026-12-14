@@ -170,8 +170,13 @@ export const marks = {
 /** The type the sites are set in, credited on the same page. */
 export const fonts = [
 	{
-		name: 'IBM Plex®',
-		notice: 'Type is IBM Plex® Sans and IBM Plex® Mono by IBM, under the SIL Open Font License 1.1.',
-		url: 'https://github.com/IBM/plex',
+		name: 'Inter',
+		notice: 'Text is Inter by Rasmus Andersson, under the SIL Open Font License 1.1.',
+		url: 'https://github.com/rsms/inter',
+	},
+	{
+		name: 'Outfit',
+		notice: 'Titles and headings are Outfit by the Outfit Project Authors, under the SIL Open Font License 1.1.',
+		url: 'https://github.com/Outfitio/Outfit-Fonts',
 	},
 ];

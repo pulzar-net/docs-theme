@@ -1,0 +1,74 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Example bridge HTTP API",
+    "version": "0.1.0",
+    "description": "A sample OpenAPI document for the theme's demo: a bridge's status and devices over HTTP."
+  },
+  "servers": [{ "url": "http://bridge.local:8080" }],
+  "paths": {
+    "/v1/status": {
+      "get": {
+        "operationId": "getStatus",
+        "summary": "Bridge status",
+        "tags": ["Bridge"],
+        "responses": {
+          "200": {
+            "description": "The bridge is up.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Status" } } }
+          }
+        }
+      }
+    },
+    "/v1/devices": {
+      "get": {
+        "operationId": "listDevices",
+        "summary": "List devices",
+        "tags": ["Devices"],
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "The devices the bridge knows.",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Device" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}": {
+      "delete": {
+        "operationId": "removeDevice",
+        "summary": "Remove a device",
+        "tags": ["Devices"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "204": { "description": "Removed." }, "404": { "description": "No such device." } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Status": {
+        "type": "object",
+        "required": ["version", "uptime"],
+        "properties": {
+          "version": { "type": "string", "examples": ["0.4.2"] },
+          "uptime": { "type": "integer", "description": "Seconds since start." }
+        }
+      },
+      "Device": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "examples": ["0x00158d0001a2b3c4"] },
+          "name": { "type": "string" },
+          "lastSeen": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

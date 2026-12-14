@@ -1,0 +1,30 @@
+---
+/*
+ * The sidebar, as the Pulzr app's docs draw it: search at its head, then the
+ * open tab's sections, and at its foot the trademarks and attributions page
+ * (there is no footer to carry it).
+ */
+import Search from 'virtual:starlight/components/Search';
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<div class="pz-search"><Search /></div>
+<Default><slot /></Default>
+<a class="pz-attributions" href={`${base}/attributions`}>Trademarks and attributions</a>
+
+<style>
+	.pz-search {
+		margin-bottom: 0.25rem;
+	}
+	.pz-attributions {
+		margin-top: auto;
+		padding: 1.5rem 8px 1rem;
+		color: var(--text-tertiary);
+		font-size: 0.75rem;
+		text-decoration: none;
+	}
+	.pz-attributions:hover {
+		color: var(--text-primary);
+	}
+</style>

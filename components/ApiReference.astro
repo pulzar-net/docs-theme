@@ -1,0 +1,52 @@
+---
+/*
+ * An API reference inside a page: OpenAPI or AsyncAPI documents, rendered by
+ * Scalar in the theme's type and colors, without Scalar's sidebar, client or
+ * toolbar. A site's whole API belongs on its API reference page instead
+ * (the `api` option); this is for a reference that is part of a page.
+ *
+ *   import ApiReference from '@pulzr/docs-theme/components/ApiReference.astro';
+ *   <ApiReference sources={[{ title: 'MQTT', url: '/zigbee-bridge/asyncapi.json' }]} />
+ *
+ * Needs @scalar/api-reference in the site (an optional peer dependency of
+ * this theme), and a page with `tableOfContents: false`, since the
+ * reference has its own headings.
+ */
+interface Props {
+	/** The documents, the first shown first: each a title and the URL the page fetches it from. */
+	sources: { title: string; url: string; slug?: string }[];
+}
+const sources = Astro.props.sources.map((s) => ({
+	...s,
+	slug: s.slug ?? s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+}));
+---
+
+<pz-api-reference class="pz-api-inline not-content" data-sources={JSON.stringify(sources)}>
+	<p class="loading">Loading the reference from <a href={sources[0].url}>{sources[0].url}</a>.</p>
+</pz-api-reference>
+
+<script>
+	import { mountReference } from './scalar';
+
+	class PzApiReference extends HTMLElement {
+		connectedCallback() {
+			const mount = document.createElement('div');
+			this.replaceChildren(mount);
+			mountReference(mount, JSON.parse(this.dataset.sources!), false);
+		}
+	}
+	customElements.define('pz-api-reference', PzApiReference);
+</script>
+
+<style>
+	.pz-api-inline {
+		display: block;
+		margin-top: 1rem;
+		min-height: 20rem;
+	}
+	.loading {
+		color: var(--text-tertiary);
+		font-size: 0.8125rem;
+	}
+</style>

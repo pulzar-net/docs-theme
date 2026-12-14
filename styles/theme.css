@@ -1,108 +1,80 @@
 /*
- * Pulzr docs theme: dense reference docs. IBM Plex Sans for text and
- * IBM Plex Mono for code and identifiers, small steps in the type scale,
- * hairlines instead of shadows, and the Pulzr console's emerald as the one
- * accent. Light and dark are both first-class.
+ * Pulzr docs theme: the Pulzr app's docs, for every Pulzr docs site. Colors
+ * are @pulzr/ui's tokens (imported first), so light and dark follow the
+ * browser as the consoles do; Inter for text, Outfit for titles and
+ * headings, the system's mono for code. A header bar with tabs, search at
+ * the head of the sidebar, no footer.
  */
 
-:root {
-	--sl-font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-	--sl-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-	/* Components written for the earlier display face use the text face. */
-	--pz-font-display: var(--sl-font);
+:root,
+:root[data-theme='light'] {
+	--sl-font: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--sl-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	/* Outfit, the wordmark's face: large and light reads as a page. */
+	--pz-font-display: 'Outfit', var(--sl-font);
 
-	/* Type: 15px body, small steps between heading levels. */
-	--sl-text-body: 0.9375rem;
+	--sl-text-body: 1rem;
 	--sl-text-body-sm: 0.875rem;
 	--sl-line-height: 1.6;
-	--sl-line-height-headings: 1.25;
-	--sl-text-h1: 1.75rem;
-	--sl-text-h2: 1.3125rem;
-	--sl-text-h3: 1.0625rem;
-	--sl-text-h4: 0.9375rem;
+	--sl-line-height-headings: 1.3;
+	--sl-text-h1: 2.5rem;
+	--sl-text-h2: 1.5rem;
+	--sl-text-h3: 1.1875rem;
+	--sl-text-h4: 1rem;
 	--sl-text-h5: 0.875rem;
 
-	/* Layout: the page uses the window. Sidebar, content and table of
-	   contents span it; only prose keeps a readable line length (below). */
-	--sl-nav-height: 3.25rem;
-	--sl-sidebar-width: 16.5rem;
+	/* The app's frame: a 36px bar, a 250px sidebar, a readable column. */
+	--sl-nav-height: 36px;
+	--sl-nav-pad-x: 0px;
+	--sl-nav-pad-y: 0px;
+	--sl-sidebar-width: 250px;
+	--sl-sidebar-pad-x: 12px;
 	--sl-content-width: 100%;
-	--pz-prose-width: 80ch;
+	--sl-content-pad-x: 48px;
+	--pz-prose-width: 760px;
 
-	--pz-radius-sm: 3px;
-	--pz-radius-md: 4px;
-	--pz-radius-lg: 6px;
+	/* Starlight's palette, from the tokens. */
+	--sl-color-accent-low: var(--accent-subtle);
+	--sl-color-accent: var(--accent);
+	--sl-color-accent-high: var(--accent-hover);
+	--sl-color-text-accent: var(--accent-hover);
+	--sl-color-white: var(--text-primary);
+	--sl-color-gray-1: var(--text-primary);
+	--sl-color-gray-2: var(--text-secondary);
+	--sl-color-gray-3: var(--text-tertiary);
+	--sl-color-gray-4: var(--border-secondary);
+	--sl-color-gray-5: var(--border-primary);
+	--sl-color-gray-6: var(--bg-tertiary);
+	--sl-color-gray-7: var(--bg-secondary);
+	--sl-color-black: var(--bg-primary);
+	--sl-color-text: var(--text-secondary);
+	--sl-color-bg: var(--bg-primary);
+	--sl-color-bg-nav: var(--bg-modal);
+	--sl-color-bg-sidebar: var(--bg-primary);
+	--sl-color-bg-inline-code: var(--bg-tertiary);
+	--sl-color-hairline-light: var(--border-primary);
+	--sl-color-hairline: var(--border-primary);
+	--sl-color-hairline-shade: var(--border-primary);
+	--sl-color-backdrop-overlay: color-mix(in srgb, var(--bg-backdrop) 70%, transparent);
+
+	/* Names the components use. */
+	--pz-radius-sm: var(--radius-sm);
+	--pz-radius-md: var(--radius-md);
+	--pz-radius-lg: var(--radius-lg);
+	--pz-surface: var(--bg-secondary);
+	--pz-card-bg: var(--bg-modal);
+	--pz-card-border: var(--border-primary);
+	--pz-text-secondary: var(--text-secondary);
+	--pz-code-bg: var(--bg-secondary);
+	--pz-menu-shadow: var(--pop-shadow);
 
 	/* Status colors, for badges. */
-	--pz-status-tested: #10b981;
-	--pz-status-expected: #3b82f6;
-	--pz-status-progress: #f59e0b;
-	--pz-status-planned: #8b5cf6;
-	--pz-status-unsupported: #94a3b8;
-	--pz-status-error: #ef4444;
-}
-
-/* Dark: the console's dark tokens. */
-:root {
-	--sl-color-accent-low: #06372a;
-	--sl-color-accent: #34d399;
-	--sl-color-accent-high: #a7f3d0;
-	--sl-color-white: #edf1f7;
-	--sl-color-gray-1: #dfe5ee;
-	--sl-color-gray-2: #bcc6d4;
-	--sl-color-gray-3: #8a97ab;
-	--sl-color-gray-4: #5b6a82;
-	--sl-color-gray-5: #2a3647;
-	--sl-color-gray-6: #161d2b;
-	--sl-color-black: #0c111d;
-
-	--sl-color-bg: #0c111d;
-	--sl-color-bg-nav: #0c111d;
-	--sl-color-bg-sidebar: #0c111d;
-	--sl-color-bg-inline-code: #161d2b;
-	--sl-color-hairline-light: #263142;
-	--sl-color-hairline: #1d2636;
-	--sl-color-hairline-shade: #05080e;
-	--sl-color-backdrop-overlay: rgba(5, 8, 14, 0.7);
-
-	--pz-surface: #121928;
-	--pz-card-bg: #121928;
-	--pz-card-border: #1d2636;
-	--pz-text-secondary: #8a97ab;
-	--pz-code-bg: #0f1522;
-	--pz-menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-
-/* Light. */
-:root[data-theme='light'] {
-	--sl-color-accent-low: #d1fae5;
-	--sl-color-accent: #047857;
-	--sl-color-accent-high: #064e3b;
-	--sl-color-white: #0f172a;
-	--sl-color-gray-1: #1e293b;
-	--sl-color-gray-2: #334155;
-	--sl-color-gray-3: #526072;
-	--sl-color-gray-4: #94a3b8;
-	--sl-color-gray-5: #d5dce5;
-	--sl-color-gray-6: #eef2f6;
-	--sl-color-gray-7: #f6f8fa;
-	--sl-color-black: #ffffff;
-
-	--sl-color-bg: #ffffff;
-	--sl-color-bg-nav: #ffffff;
-	--sl-color-bg-sidebar: #fbfcfd;
-	--sl-color-bg-inline-code: #f1f4f8;
-	--sl-color-hairline-light: #e6eaf0;
-	--sl-color-hairline: #e2e7ee;
-	--sl-color-hairline-shade: #cfd6e0;
-	--sl-color-backdrop-overlay: rgba(227, 232, 239, 0.7);
-
-	--pz-surface: #f6f8fa;
-	--pz-card-bg: #ffffff;
-	--pz-card-border: #e2e7ee;
-	--pz-text-secondary: #526072;
-	--pz-code-bg: #f6f8fa;
-	--pz-menu-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+	--pz-status-tested: var(--status-success);
+	--pz-status-expected: var(--status-info);
+	--pz-status-progress: var(--status-warning);
+	--pz-status-planned: var(--hue-violet);
+	--pz-status-unsupported: var(--status-off);
+	--pz-status-error: var(--status-error);
 }
 
 /* Pages without a sidebar (landing pages) span the window too; Starlight
@@ -111,120 +83,255 @@
 	--sl-content-width: 100%;
 }
 
-/* Identifiers read as code wherever they appear. */
-.pz-mono,
-.sl-markdown-content :is(code, kbd, samp) {
-	font-family: var(--sl-font-mono);
+body {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
 
-/* ---- Header and sidebar ------------------------------------------------ */
+/* Keyboard focus: the accent ring, never the browser's thin default. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+/* ---- Header -------------------------------------------------------------- */
 
 header.header {
-	border-bottom: 1px solid var(--sl-color-hairline);
-	padding-block: 0;
+	border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border-primary));
 }
-:root[data-has-sidebar] .sidebar-pane {
-	border-inline-end: 1px solid var(--sl-color-hairline);
-}
-site-search button[data-open-modal] {
-	border-radius: var(--pz-radius-md);
-	font-size: var(--sl-text-sm);
+/* The menu button on a phone sits at the bar's start, as a plain icon. */
+@media (max-width: 49.99rem) {
+	:root[data-has-sidebar] header.header {
+		padding-inline-start: 36px;
+		padding-inline-end: 0;
+	}
+	.sl-menu-button {
+		inset-inline-start: 0;
+		inset-inline-end: auto;
+		top: 0;
+		width: 36px;
+		height: 36px;
+		border-radius: 0;
+		padding: 10px;
+		background: transparent;
+		color: var(--text-secondary);
+		box-shadow: none;
+	}
+	:root[data-theme='light'] .sl-menu-button,
+	.sl-menu-button:has(~ :popover-open),
+	:root[data-theme='light'] .sl-menu-button:has(~ :popover-open) {
+		background: transparent;
+		color: var(--text-primary);
+	}
 }
 
-/* Groups: sentence case, a quiet weight step above the links. */
+/* ---- Sidebar ------------------------------------------------------------- */
+
+.sidebar-pane {
+	overscroll-behavior: contain;
+}
+@media (min-width: 50rem) {
+	.sidebar-pane {
+		border-inline-end: 1px solid var(--border-primary);
+	}
+}
+@media (max-width: 49.99rem) {
+	.sidebar-pane {
+		background: var(--bg-modal);
+	}
+}
 .sidebar-content {
-	font-size: var(--sl-text-sm);
+	padding-top: 16px;
+	gap: 12px;
+}
+
+site-search button[data-open-modal] {
+	width: 100%;
+	height: 34px;
+	padding: 0 10px;
+	border: 1px solid var(--border-primary);
+	border-radius: var(--radius-sm);
+	background: var(--bg-primary);
+	color: var(--text-tertiary);
+	font-size: 0.8125rem;
+}
+site-search button[data-open-modal]:hover {
+	border-color: var(--border-secondary);
+	color: var(--text-secondary);
+}
+site-search button[data-open-modal] kbd {
+	margin-inline-start: auto;
+	background: var(--bg-tertiary);
+	border-color: var(--border-primary);
+}
+/* On a phone the menu holds the search, so it is a full field there too. */
+@media (max-width: 49.99rem) {
+	.pz-search site-search button[data-open-modal] > span {
+		display: block;
+	}
+}
+
+/* Sections: small capitals in the third text color; the links under them. */
+.sidebar-content > sl-sidebar-state-persist > ul.top-level {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+.sidebar-content ul.top-level > li {
+	margin: 0;
+}
+.sidebar-content details > summary {
+	padding: 0 8px 6px;
 }
 .sidebar-content .group-label .large,
 .sidebar-content summary .large {
-	font-size: var(--sl-text-sm);
+	color: var(--text-tertiary);
+	font-size: 0.6875rem;
 	font-weight: 600;
-	color: var(--sl-color-white);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+.sidebar-content summary .caret {
+	display: none;
 }
 .sidebar-content ul ul {
-	border-inline-start-color: var(--sl-color-hairline);
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+	border-inline-start: none;
+}
+.sidebar-content ul ul ul {
+	padding-inline-start: 10px;
+}
+.sidebar-content ul ul li {
+	margin: 0;
+	padding: 0;
+	border: none;
 }
 .sidebar-content a {
+	position: relative;
+	padding: 5px 8px;
+	border-radius: var(--radius-sm);
+	color: var(--text-secondary);
 	font-size: 0.8125rem;
-	padding-block: 0.22rem;
-	border-radius: var(--pz-radius-sm);
-	color: var(--sl-color-gray-2);
+	line-height: 1.4;
 }
 .sidebar-content a:hover {
-	color: var(--sl-color-white);
+	background: var(--bg-secondary);
+	color: var(--text-primary);
 }
-/* The current page: a bar in the accent, not a filled pill. */
+/* The current page: a raised row with the accent's bar at its edge. */
 .sidebar-content a[aria-current='page'],
-.sidebar-content a[aria-current='page']:hover {
-	background: var(--pz-surface);
-	color: var(--sl-color-white);
-	font-weight: 600;
-	box-shadow: inset 2px 0 0 var(--sl-color-accent);
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+	background: var(--bg-secondary);
+	color: var(--text-primary);
+	font-weight: 500;
+}
+.sidebar-content a[aria-current='page']::before {
+	content: '';
+	position: absolute;
+	top: 5px;
+	bottom: 5px;
+	left: -6px;
+	width: 3px;
+	border-radius: 2px;
+	background: var(--accent);
 }
 
-/* ---- Page content ------------------------------------------------------- */
+/* ---- Page ---------------------------------------------------------------- */
 
-h1#_top {
-	font-weight: 600;
-	letter-spacing: -0.01em;
-}
 .content-panel {
-	padding-block: 1.25rem;
+	padding: 28px var(--sl-content-pad-x);
+	border-top: none;
 }
+.content-panel + .content-panel {
+	padding-top: 0;
+}
+.content-panel .sl-container {
+	margin-inline: 0;
+}
+@media (max-width: 50rem) {
+	:root {
+		--sl-content-pad-x: 16px;
+	}
+	.content-panel {
+		padding-top: 20px;
+	}
+}
+
+/* On this page: small and quiet, the current heading in the accent. */
+starlight-toc nav,
+mobile-starlight-toc nav {
+	font-size: 0.8125rem;
+}
+starlight-toc nav h2 {
+	color: var(--text-tertiary);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+starlight-toc a {
+	color: var(--text-secondary);
+}
+starlight-toc a[aria-current='true'] {
+	color: var(--accent-hover);
+}
+.right-sidebar {
+	border-inline-start: 1px solid var(--border-primary);
+}
+
+/* ---- Prose ---------------------------------------------------------------- */
+
 .sl-markdown-content {
 	font-size: var(--sl-text-body);
+	line-height: 1.6;
+	color: var(--text-secondary);
 }
-/* Prose keeps a readable measure; tables, code and components use the
+/* Explanation recedes; what to do, and what to look for, stays bright. */
+.sl-markdown-content :is(strong, li, table) {
+	color: var(--text-primary);
+}
+/* Prose keeps a readable measure; tables, code and components may use the
    full width. */
-.sl-markdown-content > :is(p, ul, ol, dl, blockquote, .starlight-aside) {
-	max-width: var(--pz-prose-width);
-}
-.content-panel h1#_top {
+.sl-markdown-content > :is(p, ul, ol, dl, blockquote, h2, h3, h4, h5, .sl-heading-wrapper, .starlight-aside, hr) {
 	max-width: var(--pz-prose-width);
 }
 .sl-markdown-content > * + * {
-	margin-top: 0.85rem;
+	margin-top: 16px;
 }
 .sl-markdown-content :is(h2, h3, h4, h5) {
+	color: var(--text-primary);
+	font-family: var(--pz-font-display);
 	font-weight: 600;
-	letter-spacing: -0.005em;
-	color: var(--sl-color-white);
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+	scroll-margin-top: calc(var(--sl-nav-height) + 12px);
 }
-/* A section starts with a hairline: the page's structure at a glance.
-   Starlight wraps headings in .sl-heading-wrapper for their anchor links. */
-.sl-markdown-content > h2,
-.sl-markdown-content > .sl-heading-wrapper.level-h2 {
-	margin-top: 2.25rem;
-	padding-top: 1rem;
-	border-top: 1px solid var(--sl-color-hairline);
+.sl-markdown-content > :is(h2, h3, h4, h5, .sl-heading-wrapper) {
+	margin-top: 40px;
 }
-/* Not above the first section, right under the page title. */
 .sl-markdown-content > :is(h2, .sl-heading-wrapper.level-h2):first-child {
-	margin-top: 0;
-	padding-top: 0;
-	border-top: none;
-}
-.sl-markdown-content > :is(h3, .sl-heading-wrapper.level-h3) {
-	margin-top: 1.6rem;
-}
-.sl-markdown-content > :is(h4, .sl-heading-wrapper.level-h4) {
-	margin-top: 1.25rem;
+	margin-top: 24px;
 }
 .sl-markdown-content > :is(h2, h3, h4, .sl-heading-wrapper) + * {
-	margin-top: 0.5rem;
+	margin-top: 12px;
 }
-.sl-markdown-content :is(ul, ol) li + li {
-	margin-top: 0.2rem;
+.sl-markdown-content .sl-anchor-link {
+	color: var(--text-tertiary);
+}
+.sl-markdown-content .sl-anchor-link:hover {
+	color: var(--accent);
 }
 
-/* Links in prose: accent, underline on hover. */
+/* Links in prose: the accent, underlined. */
 .sl-markdown-content a:not(:where(.not-content *)) {
-	color: var(--sl-color-accent);
-	text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
-	text-underline-offset: 0.18em;
+	color: var(--accent-hover);
+	text-decoration: underline;
+	text-underline-offset: 2px;
 }
 .sl-markdown-content a:not(:where(.not-content *)):hover {
-	text-decoration-color: currentColor;
+	color: var(--accent);
 }
 /* A heading that is only a link (Keep a Changelog's `## [1.2.0]`) reads as
    a heading. */
@@ -232,46 +339,94 @@ h1#_top {
 	color: inherit;
 	text-decoration: none;
 }
-.sl-markdown-content :is(h2, h3) > a:only-child:not(:where(.not-content *)):hover {
-	text-decoration: underline;
-	text-decoration-color: var(--sl-color-accent);
-}
 
-/* Inline code: mono on a quiet chip. */
+/* Inline code: mono on the third surface. */
+.sl-markdown-content :is(code, kbd, samp) {
+	font-family: var(--sl-font-mono);
+}
 .sl-markdown-content :not(pre) > code {
-	font-size: 0.85em;
-	padding: 0.08em 0.32em;
-	border: 1px solid var(--sl-color-hairline);
-	border-radius: var(--pz-radius-sm);
-	background: var(--sl-color-bg-inline-code);
+	padding: 1px 5px;
+	border: none;
+	border-radius: 4px;
+	background: var(--bg-tertiary);
+	font-size: 0.88em;
+	color: var(--text-primary);
 }
 
-/* Tables: hairlines, a quiet header row, compact cells. */
+.sl-markdown-content :is(ul, ol) li + li {
+	margin-top: 3px;
+}
+/* A page's steps, numbered in boxes so the number is found before the text.
+   Nested lists keep plain markers. */
+.sl-markdown-content > ol {
+	padding-inline-start: 0;
+	list-style: none;
+	counter-reset: pz-step;
+}
+.sl-markdown-content > ol[start] {
+	counter-reset: pz-step calc(attr(start type(<integer>), 1) - 1);
+}
+.sl-markdown-content > ol > li {
+	position: relative;
+	margin: 12px 0;
+	padding-inline-start: 38px;
+	counter-increment: pz-step;
+}
+.sl-markdown-content > ol > li::before {
+	content: counter(pz-step);
+	position: absolute;
+	top: 1px;
+	left: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 24px;
+	height: 24px;
+	padding: 0 4px;
+	box-sizing: border-box;
+	border: 1px solid var(--border-primary);
+	border-radius: 5px;
+	background: var(--bg-tertiary);
+	color: var(--text-primary);
+	font-size: 0.78125rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.sl-markdown-content hr {
+	margin: 24px 0;
+	border: none;
+	border-top: 1px solid var(--border-primary);
+}
+
+/* Tables: framed, with a header band, as the consoles' own tables are. */
 .sl-markdown-content table {
 	display: table;
-	width: 100%;
+	width: auto;
+	max-width: 100%;
 	border-collapse: separate;
 	border-spacing: 0;
-	border: 1px solid var(--sl-color-hairline);
-	border-radius: var(--pz-radius-md);
+	border: 1px solid var(--border-primary);
+	border-radius: var(--radius-md);
 	overflow: hidden;
-	font-size: var(--sl-text-sm);
+	font-size: 0.8125rem;
 	line-height: 1.5;
 }
 .sl-markdown-content :is(th, td) {
 	border: none;
-	border-bottom: 1px solid var(--sl-color-hairline);
-	padding: 0.4rem 0.65rem;
+	border-bottom: 1px solid var(--border-primary);
+	padding: 6px 10px;
+	text-align: start;
 	vertical-align: top;
 }
-.sl-markdown-content tr:last-child td {
+.sl-markdown-content tbody tr:last-child td {
 	border-bottom: none;
 }
 .sl-markdown-content th {
-	background: var(--pz-surface);
-	color: var(--sl-color-gray-2);
+	background: var(--bg-tertiary);
+	border-bottom-color: var(--border-secondary);
+	color: var(--text-secondary);
 	font-weight: 600;
-	text-align: start;
 	white-space: nowrap;
 }
 /* Phones: the table scrolls sideways in its own box, and its columns keep
@@ -289,49 +444,34 @@ h1#_top {
 	}
 }
 
-/* Asides: the variant's color as a bar, a faint tint, compact. */
+/* Asides: the variant's color as a bar, a faint tint. */
 .starlight-aside {
-	border-radius: 0 var(--pz-radius-md) var(--pz-radius-md) 0;
+	border-radius: 0 var(--radius-md) var(--radius-md) 0;
 	border-inline-start-width: 3px;
-	padding: 0.6rem 0.85rem;
-	font-size: var(--sl-text-sm);
-	background: color-mix(in srgb, var(--sl-color-asides-border) 7%, var(--sl-color-bg));
+	padding: 10px 14px;
+	font-size: 0.875rem;
+	background: color-mix(in srgb, var(--sl-color-asides-border) 7%, var(--bg-primary));
 }
 .starlight-aside__title {
-	font-size: var(--sl-text-sm);
+	font-size: 0.875rem;
 }
 
-/* Buttons: small and square-ish, like the console's. */
+/* Buttons: the consoles' small square ones. */
 .sl-link-button {
-	border-radius: var(--pz-radius-md);
-	font-size: var(--sl-text-sm);
-	padding: 0.4rem 0.85rem;
+	border-radius: var(--radius-sm);
+	font-size: 0.8125rem;
+	padding: 6px 14px;
 	font-weight: 500;
 }
-
-/* Previous and next: compact. */
-.pagination-links a {
-	border-radius: var(--pz-radius-md);
-	box-shadow: none;
-	padding: 0.65rem 0.85rem;
-	font-size: var(--sl-text-sm);
-}
-.pagination-links a .link-title {
-	font-size: var(--sl-text-base);
-}
-
-/* On this page: small, the current heading in the accent. */
-starlight-toc nav,
-mobile-starlight-toc nav {
-	font-size: 0.8125rem;
+.sl-link-button.primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--text-inverse);
 }
 
 /* A page with a Hero shows the hero as its title. */
-main:has(.pz-hero) .content-panel:has(> .sl-container > h1#_top) {
+main:has(.pz-hero) .content-panel:has(> .sl-container > .pz-lede) {
 	display: none;
-}
-main:has(.pz-hero) .content-panel {
-	border-top: none;
 }
 
 /* A page that embeds a whole Markdown file (a changelog, a format spec) in
@@ -340,6 +480,14 @@ main:has(.pz-hero) .content-panel {
 .pz-included > h1:first-child,
 .pz-included > h1:first-child + p:has(> a > img) {
 	display: none;
+}
+
+/* Search results: the theme's surfaces. */
+site-search dialog {
+	border: 1px solid var(--border-primary);
+	border-radius: var(--radius-lg);
+	background: var(--bg-modal);
+	box-shadow: var(--pop-shadow);
 }
 
 /* ---- Marks: a logo the owner allows, or the owner's word ---------------- */
@@ -373,17 +521,14 @@ main:has(.pz-hero) .content-panel {
 	align-items: center;
 	gap: 0.35em;
 	padding: 0.05em 0.45em;
-	border-radius: var(--pz-radius-sm);
+	border-radius: var(--radius-sm);
 	font-size: var(--sl-text-xs);
 	font-weight: 500;
 	line-height: 1.5;
 	white-space: nowrap;
-	color: color-mix(in srgb, var(--c) 78%, var(--sl-color-white));
+	color: color-mix(in srgb, var(--c) 78%, var(--text-primary));
 	background: color-mix(in srgb, var(--c) 12%, transparent);
 	border: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
-}
-:root[data-theme='light'] .pz-badge {
-	color: color-mix(in srgb, var(--c) 70%, #000);
 }
 .pz-badge::before {
 	content: '';

@@ -2,7 +2,7 @@
 /*
  * Trademarks and attributions: every mark in marks.mjs with its owner's
  * notice, the logo files' credits, and the type. Added to every site at
- * <base>/attributions.html and linked from the footer.
+ * <base>/attributions.html and linked from the foot of every sidebar.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import Mark from '../components/Mark.astro';
@@ -13,7 +13,7 @@ const logos = all.filter(([, m]) => 'logo' in m && m.logo);
 const words = all.filter(([, m]) => !('logo' in m && m.logo) && m.notice);
 ---
 
-<StarlightPage frontmatter={{ title: 'Trademarks and attributions', description: 'Who owns the names and logos these docs show, and the credits their files ask for.', tableOfContents: false, editUrl: false, pagefind: false }}>
+<StarlightPage frontmatter={{ title: 'Trademarks and attributions', description: 'Who owns the names and logos these docs show, and the credits their files ask for.', template: 'splash', tableOfContents: false, editUrl: false, pagefind: false }}>
 	<p>
 		These projects are independent open source. Naming a protocol, language or
 		service says what a project works with; it does not mean the owner endorses

@@ -1,0 +1,70 @@
+---
+/*
+ * The site's API reference (the `api` option): its OpenAPI and AsyncAPI
+ * documents, fetched by the page when it opens, so the reference is the one
+ * the documents say now. Scalar's own sidebar lists every operation, so the
+ * page has no other; the header's tabs lead back.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import site from 'virtual:pulzar-docs/site';
+const { label, sources } = site.api;
+---
+
+<StarlightPage frontmatter={{ title: label, template: 'splash', tableOfContents: false, editUrl: false, pagefind: false }}>
+	<pz-api-page class="not-content" data-sources={JSON.stringify(sources)}>
+		<p class="loading">Loading the reference from <a href={sources[0].url}>{sources[0].url}</a>.</p>
+	</pz-api-page>
+</StarlightPage>
+
+<script>
+	import { mountReference } from '../components/scalar';
+
+	class PzApiPage extends HTMLElement {
+		connectedCallback() {
+			const sources = JSON.parse(this.dataset.sources!);
+			const mount = document.createElement('div');
+			// A document that will not load says where it is, rather than
+			// leaving Scalar's empty frame.
+			fetch(sources[0].url, { method: 'HEAD' })
+				.then((r) => {
+					if (!r.ok) throw new Error(String(r.status));
+					this.replaceChildren(mount);
+					mountReference(mount, sources, true);
+				})
+				.catch(() => {
+					const p = this.querySelector('.loading');
+					if (p) p.innerHTML = `The API reference could not be loaded. The document is at <a href="${sources[0].url}">${sources[0].url}</a>.`;
+				});
+		}
+	}
+	customElements.define('pz-api-page', PzApiPage);
+</script>
+
+<style is:global>
+	/* The reference has the page to itself: no title, no padding, the full
+	   width under the header. */
+	main:has(pz-api-page) .content-panel:has(h1#_top),
+	main:has(pz-api-page) .pz-pager {
+		display: none;
+	}
+	main:has(pz-api-page) .content-panel {
+		padding: 0;
+		border: none;
+	}
+	main:has(pz-api-page) .sl-container {
+		max-width: none;
+		margin: 0;
+	}
+	pz-api-page {
+		display: block;
+		min-height: calc(100vh - var(--sl-nav-height));
+	}
+	pz-api-page .loading {
+		padding: 28px 48px;
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+	}
+	pz-api-page .loading a {
+		color: var(--accent-hover);
+	}
+</style>

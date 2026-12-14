@@ -5,32 +5,50 @@
 [![Demo](https://img.shields.io/badge/demo-oss.pulzr.net-blue)](https://oss.pulzr.net/docs-theme/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-One [Starlight](https://starlight.astro.build) theme for the documentation of
-every Pulzr open-source project, so they read as one family: the same brand,
-the same chrome, the same components for the pages every project needs, and a
+One [Starlight](https://starlight.astro.build) theme for every Pulzr docs site,
+the open-source projects' and the Pulzr app's (app.pulzr.net/docs) alike, so
+they read as one product: the same brand, the same chrome, the same API
+reference, the same components for the pages every project needs, and a
 starter that gives a new project its docs site in one command.
 
 **[Demo and component gallery](https://oss.pulzr.net/docs-theme/)**
 
 ## What it provides
 
-- **A compact, technical look.** Dense reference docs: IBM Plex Sans for text
-  and IBM Plex Mono for code and identifiers, small steps in the type scale,
-  hairlines instead of shadows, and the Pulzr console's emerald as the one
-  accent. Light and dark follow the browser (there is no switch), and pages
-  use the window's width, with prose kept to a readable measure.
+- **The Pulzr app's look.** Colors are [`@pulzr/ui`](https://github.com/pulzar-net/pulzr-ui)'s
+  tokens, the same file both Pulzr consoles import, so light and dark follow
+  the browser (there is no switch) and a docs tab beside a console tab reads
+  as one product. Inter for text, Outfit (the wordmark's face) for titles and
+  headings, the system's mono for code; prose kept to a readable measure,
+  numbered steps in boxes, framed tables with a header band.
+- **A header bar, no footer.** The mark, the wordmark and the site's name;
+  the site's **tabs** (each with its own sidebar, from
+  [starlight-sidebar-topics](https://github.com/HiDeoo/starlight-sidebar-topics));
+  the API reference; and at the end the way back (the project's GitHub
+  repository, or the app the docs describe). Search heads the sidebar; under
+  a page are only the previous and next pages. No edit links, no
+  last-updated line, no "Built with" credit.
+- **A page head** with breadcrumbs (site, tab, section), the title, and
+  **Copy markdown**, which copies the page's Markdown for an agent or an
+  editor.
+- **An API reference page.** Give the site its OpenAPI and AsyncAPI documents
+  (`api`) and it gets a full-page reference by
+  [Scalar](https://github.com/scalar/scalar) at `<base>/api`, as the header's
+  last tab: every operation in Scalar's sidebar, a switch between the
+  documents, a client to try a request, both documents to download, all in
+  the theme's colors. The page fetches the documents when it opens, so the
+  reference is the one they say now.
 - **Logos where we name a real thing, under each owner's rules.**
   [`marks.mjs`](marks.mjs) lists every language, protocol, registry and
   platform the sites name. Where an owner's policy allows our use, its own
   logo file is shown unmodified (Rust, Python, GitHub, Starlight); elsewhere
   the name is shown with the owner's trademark symbol. Every site gets a
   **Trademarks and attributions** page (`attributions.html`), linked from the
-  footer, with each owner's notice and the files' credits. Never use an icon
-  that redraws a logo, such as Starlight's `seti:rust` or `github` icons.
-- **Shared chrome.** A project switcher across the family
-  ([`projects.mjs`](projects.mjs)), a footer with "Maintained by Pulzr", the
-  license and the security reporting link, edit links to the page's source,
-  a GitHub link, the favicon, and Starlight's Pagefind search.
+  foot of the sidebar, with each owner's notice and the files' credits. Never
+  use an icon that redraws a logo, such as Starlight's `seti:rust` or
+  `github` icons.
+- **A project switcher** across the open-source family
+  ([`projects.mjs`](projects.mjs)), beside the site's name.
 - **Link checking.** Every internal link is checked at build time
   ([starlight-links-validator](https://github.com/HiDeoo/starlight-links-validator));
   a broken link fails the build.
@@ -41,7 +59,8 @@ starter that gives a new project its docs site in one command.
 | `Hero` | a landing page's name, one line, the project's stack from `projects.mjs`, and actions |
 | `Features` | what a project does, as a list of entries; an entry may show a `mark`, never a stock icon |
 | `Mark` | a language, protocol, registry or platform: its logo where allowed, else its name |
-| `AsyncApiReference` | an AsyncAPI document (an MQTT API) as a reference: servers, channels, operations, message schemas |
+| `ApiReference` | OpenAPI or AsyncAPI documents as a reference inside a page |
+| `AsyncApiReference` | one AsyncAPI document (an MQTT API) inside a page |
 | `StatusBadge` | a tested, expected, in progress, planned or unsupported pill |
 | `StatusMatrix` | a feature matrix with status badges and versions |
 | `HardwareTable` | hardware with tested, expected and unsupported badges |
@@ -54,26 +73,29 @@ A plain Markdown table needs no component for its badges: in a column headed
 `expected`, `in progress`, `planned`, `unsupported`, ...) is drawn as that
 badge.
 
-`AsyncApiReference` renders with [Scalar's API reference](https://github.com/scalar/scalar),
-an optional peer dependency, so only a site that uses it installs it:
+The API reference page and `ApiReference` render with Scalar's API
+reference, an optional peer dependency, so only a site that uses one
+installs it:
 
 ```sh
 npm install --save-exact @scalar/api-reference@1.82.1
 ```
+
+A site's whole API belongs on its API reference page (the `api` option
+below). For a reference that is part of a page:
 
 ```mdx
 ---
 title: MQTT reference
 tableOfContents: false
 ---
-import AsyncApiReference from '@pulzr/docs-theme/components/AsyncApiReference.astro';
+import ApiReference from '@pulzr/docs-theme/components/ApiReference.astro';
 
-<AsyncApiReference spec="/my-project/asyncapi.json" />
+<ApiReference sources={[{ title: 'MQTT', url: '/my-project/asyncapi.json' }]} />
 ```
 
-It follows the browser's light or dark preference and the theme's type and
-colors, with Scalar's sidebar, client, toolbar and extras off. It is not in
-`@pulzr/docs-theme/components`, so sites without it never load Scalar.
+Neither is in `@pulzr/docs-theme/components`, so sites without one never
+load Scalar.
 
 The [component gallery](https://oss.pulzr.net/docs-theme/components.html)
 shows each one with its props.
@@ -130,7 +152,14 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'my-project',
-      plugins: pulzarPlugins({ project: 'my-project' }),
+      plugins: pulzarPlugins({
+        project: 'my-project',
+        tabs: [
+          { label: 'Guide', link: '/my-project/getting-started', items: [{ label: 'Start here', items: ['getting-started'] }] },
+          { label: 'Reference', link: '/my-project/configuration', items: [{ label: 'Reference', items: ['configuration', 'mqtt'] }] },
+        ],
+        api: { sources: [{ title: 'MQTT', url: '/my-project/asyncapi.json' }] },
+      }),
     }),
   ],
 });
@@ -138,13 +167,14 @@ export default defineConfig({
 
 | Option | Default | What |
 |---|---|---|
-| `project` | required | the project's id, as in `projects.mjs`, and its repository name |
-| `repo` | `https://github.com/pulzar-net/<project>` | the repository, for edit links, the footer and the GitHub link |
-| `license` | `MIT` | the license the footer names |
-| `editBranch` | `main` | the branch edit links open |
-| `siteDir` | `docs` | the docs site's directory in the repository, for edit links; `.` for a site at the root |
+| `project` | none | an open-source project's id, as in `projects.mjs`, and its repository name: the switcher, the GitHub link. Leave out for a site that is not one (the Pulzr app's docs) |
+| `name` | `project`, else `Docs` | what the header shows beside the wordmark |
+| `repo` | `https://github.com/pulzar-net/<project>` | the repository the header links to |
+| `back` | the GitHub repository | `{ label, href }`: the link at the header's end, such as `{ label: 'Console', href: '/' }` |
+| `tabs` | none | the header's tabs, each `{ label, link, items }` with `items` as Starlight's `sidebar` takes them. Replaces Starlight's `sidebar`; without it the site has one sidebar and no tabs |
+| `api` | none | `{ sources: [{ title, url, slug? }], label?, path? }`: the API reference page at `<base>/<path>` (`api`), the header's last tab (`API Reference`) |
 | `validateLinks` | `true` | fail the build on a broken internal link |
-| `linkExclude` | `[]` | link patterns the validator skips, such as API docs added after the build |
+| `linkExclude` | `[]` | link patterns the validator skips, such as files in `public/` |
 | `linkValidator` | `{}` | more [starlight-links-validator options](https://starlight-links-validator.vercel.app/configuration/), such as `errorOnRelativeLinks: false` for a page that embeds a README |
 
 Components:
@@ -156,7 +186,7 @@ import { Hero, StatusMatrix } from '@pulzr/docs-theme/components';
 ### Conventions every site follows
 
 - **URLs are `page.html`** (`build: { format: 'file' }`), the way GitHub Pages
-  serves files, so links keep working with or without `.html`. An index page
+  and Cloudflare Pages serve files, so links keep working with or without `.html`. An index page
   in a folder (`library/index.md`) is `library.html`; if an older site had
   `library/index.html`, add `redirects: { '/library/index': '/<base>/library.html' }`.
 - **Links in pages are absolute with the base**, such as

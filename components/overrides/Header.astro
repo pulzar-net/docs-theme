@@ -1,0 +1,178 @@
+---
+/*
+ * The header bar, as the Pulzr app's docs draw it: the mark, the wordmark and
+ * the site's name; the tabs (each with its own sidebar), then the API
+ * reference; at the end, the way back (to the app the docs describe, or the
+ * project's repository). Search sits at the head of the sidebar.
+ */
+import site from 'virtual:pulzar-docs/site';
+import icon from '../../assets/icon.svg?url';
+import wordmark from '../../assets/wordmark.svg?url';
+import Mark from '../Mark.astro';
+import ProjectSwitcher from '../ProjectSwitcher.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '');
+const apiHref = site.api ? `${base}/${site.api.path}` : null;
+const onApi = apiHref !== null && path === apiHref;
+const topics = Astro.locals.starlightSidebarTopics?.topics ?? [];
+---
+
+<div class="pz-header">
+	<a href={`${base}/`} class="brand">
+		<img src={icon} alt="" width="26" height="26" class="logo" />
+		<span class="wordmark" style={`--pz-wordmark: url(${JSON.stringify(wordmark)})`} role="img" aria-label="Pulzr"></span>
+		<span class="name">{site.name}</span>
+	</a>
+	{site.projects.length > 0 && <ProjectSwitcher />}
+	{(topics.length > 0 || apiHref) && (
+		<nav class="tabs" aria-label="Sections">
+			{topics.map((topic) => (
+				<a
+					href={topic.link}
+					class:list={['tab', { active: topic.isCurrent && !onApi }]}
+					aria-current={topic.isCurrent && !onApi ? 'page' : undefined}
+					{...topic.attrs}
+				>
+					{topic.label}
+				</a>
+			))}
+			{apiHref && (
+				<a href={apiHref} class:list={['tab', { active: onApi }]} aria-current={onApi ? 'page' : undefined}>
+					{site.api.label}
+				</a>
+			)}
+		</nav>
+	)}
+	<span class="spacer"></span>
+	{site.back && (
+		<a href={site.back.href} class="back">
+			{site.back.github ? (
+				<Mark id="github" name={false} decorative />
+			) : (
+				<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+			)}
+			<span>{site.back.label}</span>
+		</a>
+	)}
+</div>
+
+<style>
+	.pz-header {
+		display: flex;
+		align-items: stretch;
+		height: 100%;
+		font-size: 0.8125rem;
+	}
+	/* The app's wordmark, so a docs tab and an app tab side by side read as
+	   one product. */
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		flex-shrink: 0;
+		padding: 0 18px;
+		color: var(--text-primary);
+		text-decoration: none;
+	}
+	:global(:root[data-has-sidebar]) .brand {
+		width: var(--sl-sidebar-width);
+		box-sizing: border-box;
+	}
+	:global(:root[data-has-sidebar]) .pz-header:has(:global(.pz-switcher)) .brand {
+		width: auto;
+		padding-inline-end: 4px;
+	}
+	.logo {
+		width: 26px;
+		height: 26px;
+		flex-shrink: 0;
+	}
+	.wordmark {
+		display: inline-block;
+		flex-shrink: 0;
+		height: 12.8px;
+		aspect-ratio: 344 / 95;
+		background: var(--text-primary);
+		mask: var(--pz-wordmark) center / contain no-repeat;
+		-webkit-mask: var(--pz-wordmark) center / contain no-repeat;
+	}
+	.name {
+		color: var(--text-tertiary);
+		white-space: nowrap;
+	}
+	.pz-header :global(.pz-switcher) {
+		align-self: center;
+		margin-inline-end: 8px;
+	}
+	.tabs {
+		display: flex;
+		align-items: stretch;
+		gap: 4px;
+		padding-inline-start: 24px;
+		min-width: 0;
+	}
+	.tab {
+		display: flex;
+		align-items: center;
+		padding: 0 10px;
+		white-space: nowrap;
+		border-bottom: 2px solid transparent;
+		color: var(--text-secondary);
+		text-decoration: none;
+	}
+	.tab:hover {
+		color: var(--text-primary);
+	}
+	.tab.active {
+		border-bottom-color: var(--accent);
+		color: var(--text-primary);
+		font-weight: 500;
+	}
+	.spacer {
+		flex: 1;
+	}
+	.back {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		flex-shrink: 0;
+		padding: 0 14px;
+		color: var(--text-secondary);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.back:hover {
+		background: var(--bg-secondary);
+		color: var(--text-primary);
+	}
+	.back :global(.pz-mark img) {
+		height: 15px;
+	}
+
+	/* Phones: the mark alone, and the tabs give way, not the link back. */
+	@media (max-width: 50rem) {
+		:global(:root[data-has-sidebar]) .brand {
+			width: auto;
+		}
+		.brand {
+			padding: 0 8px;
+		}
+		.wordmark,
+		.name {
+			display: none;
+		}
+		.tabs {
+			gap: 0;
+			padding-inline-start: 4px;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+		.tab {
+			padding: 0 7px;
+		}
+		.back {
+			padding: 0 10px;
+		}
+	}
+</style>

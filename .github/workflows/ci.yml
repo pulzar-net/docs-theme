@@ -1,7 +1,7 @@
-# The theme's CI: build the demo site with every component (the build fails on
-# a broken internal link), run `pulzr-docs init` and build the site it
-# writes against this commit's theme, and publish the demo to GitHub Pages
-# from main.
+# The theme's CI: build the demo site with every component, the header's
+# tabs and the API reference page (the build fails on a broken internal
+# link), run `pulzr-docs init` and build the site it writes against this
+# commit's theme, and publish the demo to GitHub Pages from main.
 
 name: ci
 on:
@@ -30,14 +30,6 @@ jobs:
       - run: npm ci
       - name: Build the demo site
         run: npm run build
-      - name: Edit links open files that exist
-        run: |
-          grep -rhoE 'href="https://github.com/pulzar-net/docs-theme/edit/main/[^"]+"' demo/dist \
-            | sed -E 's|.*/edit/main/||; s|"$||' | sort -u > "$RUNNER_TEMP/edit-links"
-          test -s "$RUNNER_TEMP/edit-links"
-          while read -r f; do
-            test -f "$f" || { echo "::error::edit link to a missing file: $f"; exit 1; }
-          done < "$RUNNER_TEMP/edit-links"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: demo/dist

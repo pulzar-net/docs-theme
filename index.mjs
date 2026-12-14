@@ -1,18 +1,22 @@
 /**
- * @pulzr/docs-theme: one Starlight look for every Pulzr open-source
- * project. Add it to a Starlight site's plugins:
+ * @pulzr/docs-theme: one Starlight look for every Pulzr docs site, the
+ * open-source projects' and the Pulzr app's alike. Spread its plugins into a
+ * Starlight site:
  *
- *   import pulzarDocs from '@pulzr/docs-theme';
- *   starlight({ title: 'zigbee-bridge', plugins: [pulzarDocs({ project: 'zigbee-bridge' })] })
+ *   import { pulzarPlugins } from '@pulzr/docs-theme';
+ *   starlight({ title: 'zigbee-bridge', plugins: pulzarPlugins({ project: 'zigbee-bridge' }) })
  *
- * It sets the brand (mark, colors and type from the Pulzr console's design
- * tokens, light and dark), the shared chrome (project switcher, footer, edit
- * links, GitHub link, favicon), and turns on internal link validation.
+ * It sets the brand (mark, wordmark, colors from @pulzr/ui's tokens, light
+ * and dark from the browser), the chrome (a header bar with the site's tabs,
+ * search at the head of the sidebar, a page title with breadcrumbs and a copy
+ * of the page's Markdown, no footer), the API reference page (Scalar, for
+ * OpenAPI and AsyncAPI documents), and internal link validation.
  * Components for pages are in '@pulzr/docs-theme/components'.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import starlightLinksValidator from 'starlight-links-validator';
+import starlightSidebarTopics from 'starlight-sidebar-topics';
 import { projects, areas, site as home } from './projects.mjs';
 import { isSatteriProcessor } from '@astrojs/markdown-satteri';
 import { statusBadgesPlugin } from './status-badges.mjs';
@@ -20,73 +24,83 @@ import { statusBadgesPlugin } from './status-badges.mjs';
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
 /**
+ * @typedef {object} ApiSource
+ * @property {string} title The document's name, as its switch in the reference shows it ("REST API", "Events").
+ * @property {string} url Where the page fetches it: an OpenAPI or AsyncAPI document, JSON or YAML.
+ * @property {string} [slug] Its id in the reference's URL; defaults to the title, lower case.
+ */
+
+/**
+ * @typedef {object} ApiOptions
+ * @property {ApiSource[]} sources The documents, the first one opened by default.
+ * @property {string} [label] The header tab's label; defaults to "API Reference".
+ * @property {string} [path] The page's path under the site's base; defaults to "api".
+ */
+
+/**
  * @typedef {object} PulzarDocsOptions
- * @property {string} project The project's id, as in projects.mjs (also its GitHub repository name).
+ * @property {string} [project] An open-source project's id, as in projects.mjs (also its GitHub repository name): the site gets the project switcher, the GitHub link and the repository's license and security links. Leave out for a site that is not one of them, such as the Pulzr app's docs.
+ * @property {string} [name] What the header shows beside the Pulzr wordmark; defaults to the project's id, else "Docs".
  * @property {string} [repo] The repository URL; defaults to https://github.com/pulzar-net/<project>.
- * @property {string} [license] The license named in the footer; defaults to MIT.
- * @property {string} [editBranch] The branch edit links point at; defaults to main.
- * @property {string} [siteDir] The docs site's directory in the repository, where astro.config.mjs is; defaults to docs; '.' for a site at the repository's root. Edit links are this plus each page's path from there.
+ * @property {{ label: string, href: string }} [back] A link at the header's end, such as back to the app the docs describe; defaults to the project's GitHub repository.
+ * @property {import('starlight-sidebar-topics').StarlightSidebarTopicsUserConfig} [tabs] The header's tabs, each with its own sidebar (starlight-sidebar-topics topics). Replaces Starlight's `sidebar`.
+ * @property {ApiOptions} [api] An API reference page, as the header's last tab.
  * @property {boolean} [validateLinks] Fail the build on broken internal links; defaults to true.
  * @property {string[]} [linkExclude] Link patterns the validator skips (for pages generated outside Starlight, such as API docs).
  * @property {Record<string, unknown>} [linkValidator] More starlight-links-validator options, such as `errorOnRelativeLinks: false` for a page that embeds a README with repository-relative links.
  */
 
 /** @param {PulzarDocsOptions} options */
-export default function pulzarDocs(options) {
-	const {
-		project,
-		repo = `https://github.com/pulzar-net/${project}`,
-		license = 'MIT',
-		editBranch = 'main',
-		siteDir = 'docs',
-		validateLinks = true,
-		linkExclude = [],
-	} = options;
-	if (!project) throw new Error('@pulzr/docs-theme: `project` is required');
+export default function pulzarDocs(options = {}) {
+	const { project, back } = options;
+	const repo = options.repo ?? (project ? `https://github.com/pulzar-net/${project}` : undefined);
+	const api = options.api
+		? {
+				label: options.api.label ?? 'API Reference',
+				path: (options.api.path ?? 'api').replace(/^\/|\/$/g, ''),
+				sources: options.api.sources.map((source) => ({
+					...source,
+					slug: source.slug ?? source.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+				})),
+			}
+		: undefined;
+	if (api && !api.sources.length) throw new Error('@pulzr/docs-theme: `api.sources` needs at least one document');
 
 	const site = {
-		project,
-		repo,
-		license,
+		project: project ?? null,
+		name: options.name ?? project ?? 'Docs',
+		repo: repo ?? null,
+		back: back ?? (repo ? { label: 'GitHub', href: repo, github: true } : null),
 		home,
-		self: projects.find((p) => p.id === project),
-		projects: projects.filter((p) => p.site),
+		self: projects.find((p) => p.id === project) ?? null,
+		projects: project ? projects.filter((p) => p.site) : [],
+		api: api ?? null,
 	};
 	const icon = readFileSync(here('./assets/icon.svg'), 'utf8');
 
 	return {
 		name: '@pulzr/docs-theme',
 		hooks: {
-			'config:setup'({ config, updateConfig, addIntegration, addRouteMiddleware }) {
+			'config:setup'({ config, updateConfig, addIntegration }) {
 				updateConfig({
-					logo: config.logo ?? {
-						light: here('./assets/mark-light.svg'),
-						dark: here('./assets/mark-dark.svg'),
-						alt: 'Pulzr',
-					},
 					customCss: [
-						'@fontsource/ibm-plex-sans/400.css',
-						'@fontsource/ibm-plex-sans/400-italic.css',
-						'@fontsource/ibm-plex-sans/500.css',
-						'@fontsource/ibm-plex-sans/600.css',
-						'@fontsource/ibm-plex-mono/400.css',
-						'@fontsource/ibm-plex-mono/500.css',
-						'@fontsource/ibm-plex-mono/600.css',
+						'@pulzr/ui/tokens.css',
+						'@fontsource-variable/inter/index.css',
+						'@fontsource/outfit/500.css',
+						'@fontsource/outfit/600.css',
 						here('./styles/theme.css'),
 						...(config.customCss ?? []),
 					],
 					components: {
-						SiteTitle: here('./components/overrides/SiteTitle.astro'),
+						Header: here('./components/overrides/Header.astro'),
+						Sidebar: here('./components/overrides/Sidebar.astro'),
+						PageTitle: here('./components/overrides/PageTitle.astro'),
 						Footer: here('./components/overrides/Footer.astro'),
-						SocialIcons: here('./components/overrides/SocialIcons.astro'),
 						ThemeProvider: here('./components/overrides/ThemeProvider.astro'),
 						ThemeSelect: here('./components/overrides/ThemeSelect.astro'),
+						MobileMenuFooter: here('./components/overrides/MobileMenuFooter.astro'),
 						...config.components,
 					},
-					social: config.social ?? [{ icon: 'github', label: 'GitHub', href: repo }],
-					editLink: config.editLink?.baseUrl
-						? config.editLink
-						: { baseUrl: `${repo}/edit/${editBranch}/${siteDir === '.' || siteDir === '' ? '' : `${siteDir}/`}` },
 					head: [
 						...(config.head ?? []),
 						{
@@ -97,41 +111,54 @@ export default function pulzarDocs(options) {
 								href: `data:image/svg+xml,${encodeURIComponent(icon)}`,
 							},
 						},
-						{ tag: 'meta', attrs: { name: 'theme-color', content: '#0c111d', media: '(prefers-color-scheme: dark)' } },
+						{ tag: 'meta', attrs: { name: 'theme-color', content: '#13171e', media: '(prefers-color-scheme: dark)' } },
 						{ tag: 'meta', attrs: { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' } },
 					],
-					// Code: the text's mono, compact, hairlines instead of shadows.
-					// Rust blocks that rustdoc compiles carry attributes (rust,no_run):
-					// highlight them as Rust.
+					// Code as the Pulzr app draws it: the system's mono, a framed
+					// block on the second surface, a copy button, no window chrome.
 					expressiveCode:
 						config.expressiveCode === false
 							? false
 							: {
 									...(typeof config.expressiveCode === 'object' ? config.expressiveCode : {}),
-									// Plain frames: no window chrome on shell blocks. A block with a
-									// title still shows it.
+									themes: ['github-dark', 'github-light'],
+									useStarlightDarkModeSwitch: true,
+									useStarlightUiThemeColors: false,
 									defaultProps: {
 										frame: 'code',
 										...(typeof config.expressiveCode === 'object' ? config.expressiveCode.defaultProps : {}),
 									},
 									styleOverrides: {
-										borderRadius: '4px',
-										borderColor: 'var(--sl-color-hairline)',
+										borderRadius: 'var(--radius-md)',
+										borderColor: 'var(--border-primary)',
+										codeBackground: 'var(--bg-secondary)',
 										codeFontFamily: 'var(--sl-font-mono)',
-										codeFontSize: '0.8125rem',
+										codeFontSize: '0.78125rem',
 										codeLineHeight: '1.55',
-										codePaddingBlock: '0.7rem',
-										codePaddingInline: '0.9rem',
+										codePaddingBlock: '0.75rem',
+										codePaddingInline: '0.875rem',
 										uiFontFamily: 'var(--sl-font)',
 										uiFontSize: '0.75rem',
 										frames: {
 											frameBoxShadowCssValue: 'none',
-											editorActiveTabIndicatorTopColor: 'var(--sl-color-accent)',
+											editorBackground: 'var(--bg-secondary)',
+											terminalBackground: 'var(--bg-secondary)',
+											editorTabBarBackground: 'var(--bg-tertiary)',
+											editorActiveTabBackground: 'var(--bg-secondary)',
+											editorActiveTabIndicatorTopColor: 'var(--accent)',
+											editorTabBarBorderBottomColor: 'var(--border-primary)',
+											terminalTitlebarBackground: 'var(--bg-tertiary)',
+											terminalTitlebarBorderBottomColor: 'var(--border-primary)',
+											inlineButtonForeground: 'var(--text-secondary)',
+											inlineButtonBorder: 'var(--border-primary)',
+											tooltipSuccessBackground: 'var(--accent)',
 										},
 										...(typeof config.expressiveCode === 'object' ? config.expressiveCode.styleOverrides : {}),
 									},
 									shiki: {
 										...(typeof config.expressiveCode === 'object' ? config.expressiveCode.shiki : {}),
+										// Rust blocks that rustdoc compiles carry attributes
+										// (rust,no_run): highlight them as Rust.
 										langAlias: {
 											'rust,no_run': 'rust',
 											'rust,ignore': 'rust',
@@ -141,15 +168,20 @@ export default function pulzarDocs(options) {
 										},
 									},
 								},
+					// "Quickstart · Pulzr Docs", as the app's tabs are titled.
+					titleDelimiter: '·',
+					// No footer: no edit link, no last-updated line, no credits.
+					editLink: {},
+					lastUpdated: false,
 					credits: false,
-					lastUpdated: config.lastUpdated ?? true,
 				});
 				addIntegration({
 					name: '@pulzr/docs-theme/site',
 					hooks: {
 						'astro:config:setup'({ config: astroConfig, updateConfig: updateAstroConfig, injectRoute, logger }) {
-							// Trademarks and attributions, linked from every footer.
+							// Trademarks and attributions, linked from every sidebar.
 							injectRoute({ pattern: '/attributions', entrypoint: here('./pages/attributions.astro') });
+							if (api) injectRoute({ pattern: `/${api.path}`, entrypoint: here('./pages/api.astro') });
 							// Status words in Markdown tables become badges, as Starlight
 							// adds its own transforms: on the Sätteri processor.
 							const processor = astroConfig.markdown.processor;
@@ -178,15 +210,23 @@ export default function pulzarDocs(options) {
 }
 
 /**
- * The plugins a Pulzr site uses: the theme, and (unless turned off) the
- * internal link validator. Spread into Starlight's `plugins`.
+ * The plugins a Pulzr site uses: the theme, the header's tabs (when it has
+ * them) and, unless turned off, the internal link validator. Spread into
+ * Starlight's `plugins`.
  * @param {PulzarDocsOptions} options
  */
-export function pulzarPlugins(options) {
+export function pulzarPlugins(options = {}) {
 	const plugins = [pulzarDocs(options)];
+	// The attributions page is in no tab: it has no sidebar.
+	if (options.tabs) plugins.push(starlightSidebarTopics(options.tabs, { exclude: ['/attributions'] }));
 	if (options.validateLinks !== false) {
+		const base = options.api ? [`/**/${(options.api.path ?? 'api').replace(/^\/|\/$/g, '')}`] : [];
 		plugins.push(
-			starlightLinksValidator({ exclude: options.linkExclude ?? [], errorOnLocalLinks: false, ...options.linkValidator }),
+			starlightLinksValidator({
+				exclude: [...base, ...(options.linkExclude ?? [])],
+				errorOnLocalLinks: false,
+				...options.linkValidator,
+			}),
 		);
 	}
 	return plugins;
