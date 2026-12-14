@@ -1,6 +1,6 @@
 {
   "name": "@pulzr/docs-theme",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "The shared Starlight theme, components and starter for every Pulzr docs site: the open-source projects' and the Pulzr app's.",
   "license": "MIT",
   "author": "Pulzar LLC",

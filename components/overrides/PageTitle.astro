@@ -26,7 +26,10 @@ const sectionOf = (entries: Entry[], label?: string): string | undefined => {
 	return undefined;
 };
 const section = sectionOf(sidebar);
-const markdown = typeof entry.body === 'string' && entry.body.trim() ? entry.body.trim() : null;
+// A reading page's Markdown; a splash page (a landing page of components) has
+// nothing worth pasting.
+const markdown =
+	entry.data.template !== 'splash' && typeof entry.body === 'string' && entry.body.trim() ? entry.body.trim() : null;
 ---
 
 <header class="pz-lede">
