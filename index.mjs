@@ -220,7 +220,10 @@ export function pulzarPlugins(options = {}) {
 	// The attributions page is in no tab: it has no sidebar.
 	if (options.tabs) plugins.push(starlightSidebarTopics(options.tabs, { exclude: ['/attributions'] }));
 	if (options.validateLinks !== false) {
-		const base = options.api ? [`/**/${(options.api.path ?? 'api').replace(/^\/|\/$/g, '')}`] : [];
+		// The API reference page is not a content page: the validator does not
+		// know it, so links to it (with or without .html) are left alone.
+		const api = options.api ? (options.api.path ?? 'api').replace(/^\/|\/$/g, '') : null;
+		const base = api ? [`/**/${api}`, `/**/${api}.html`, `/**/${api}#*`, `/**/${api}.html#*`] : [];
 		plugins.push(
 			starlightLinksValidator({
 				exclude: [...base, ...(options.linkExclude ?? [])],
