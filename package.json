@@ -1,6 +1,6 @@
 {
   "name": "@pulzr/docs-theme",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "The shared Starlight theme, components and starter for every Pulzr docs site: the open-source projects' and the Pulzr app's.",
   "license": "MIT",
   "author": "Pulzar LLC",
@@ -35,6 +35,7 @@
     "assets",
     "bin",
     "components",
+    "external-scripts.mjs",
     "index.mjs",
     "marks.mjs",
     "pages",
@@ -59,6 +60,7 @@
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource/outfit": "^5.3.1",
     "@pulzr/ui": "^0.3.0",
+    "parse5": "^8.1.1",
     "starlight-links-validator": "0.27.1",
     "starlight-sidebar-topics": "^0.9.0"
   },

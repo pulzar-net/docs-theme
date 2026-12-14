@@ -20,6 +20,7 @@ import starlightSidebarTopics from 'starlight-sidebar-topics';
 import { projects, areas, site as home } from './projects.mjs';
 import { isSatteriProcessor } from '@astrojs/markdown-satteri';
 import { statusBadgesPlugin } from './status-badges.mjs';
+import { externalizeScripts } from './external-scripts.mjs';
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -45,6 +46,7 @@ const here = (path) => fileURLToPath(new URL(path, import.meta.url));
  * @property {{ label: string, href: string }} [back] A link at the header's end, such as back to the app the docs describe; defaults to the project's GitHub repository.
  * @property {import('starlight-sidebar-topics').StarlightSidebarTopicsUserConfig} [tabs] The header's tabs, each with its own sidebar (starlight-sidebar-topics topics). Replaces Starlight's `sidebar`.
  * @property {ApiOptions} [api] An API reference page, as the header's last tab.
+ * @property {boolean} [externalScripts] Move every inline script into a file of its own after the build, for a site served under a Content-Security-Policy of `script-src 'self'` (the Pulzr app's docs); defaults to false.
  * @property {boolean} [validateLinks] Fail the build on broken internal links; defaults to true.
  * @property {string[]} [linkExclude] Link patterns the validator skips (for pages generated outside Starlight, such as API docs).
  * @property {Record<string, unknown>} [linkValidator] More starlight-links-validator options, such as `errorOnRelativeLinks: false` for a page that embeds a README with repository-relative links.
@@ -175,10 +177,13 @@ export default function pulzarDocs(options = {}) {
 					lastUpdated: false,
 					credits: false,
 				});
+				// The site's base path, for the moved scripts' URLs.
+				let base = '/';
 				addIntegration({
 					name: '@pulzr/docs-theme/site',
 					hooks: {
 						'astro:config:setup'({ config: astroConfig, updateConfig: updateAstroConfig, injectRoute, logger }) {
+							base = astroConfig.base;
 							// Trademarks and attributions, linked from every sidebar.
 							injectRoute({ pattern: '/attributions', entrypoint: here('./pages/attributions.astro') });
 							if (api) injectRoute({ pattern: `/${api.path}`, entrypoint: here('./pages/api.astro') });
@@ -201,6 +206,11 @@ export default function pulzarDocs(options = {}) {
 									],
 								},
 							});
+						},
+						async 'astro:build:done'({ dir, logger }) {
+							if (!options.externalScripts) return;
+							const moved = await externalizeScripts(dir, base);
+							logger.info(`${moved} inline scripts moved into files, for script-src 'self'`);
 						},
 					},
 				});

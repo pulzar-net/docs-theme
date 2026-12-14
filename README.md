@@ -173,6 +173,7 @@ export default defineConfig({
 | `back` | the GitHub repository | `{ label, href }`: the link at the header's end, such as `{ label: 'Console', href: '/' }` |
 | `tabs` | none | the header's tabs, each `{ label, link, items }` with `items` as Starlight's `sidebar` takes them. Replaces Starlight's `sidebar`; without it the site has one sidebar and no tabs |
 | `api` | none | `{ sources: [{ title, url, slug? }], label?, path? }`: the API reference page at `<base>/<path>` (`api`), the header's last tab (`API Reference`) |
+| `externalScripts` | `false` | after the build, move every inline script into `<base>/_astro/inline.<hash>.js`, for a site served under a Content-Security-Policy of `script-src 'self'` (no hashes, no `'unsafe-inline'`) |
 | `validateLinks` | `true` | fail the build on a broken internal link |
 | `linkExclude` | `[]` | link patterns the validator skips, such as files in `public/` |
 | `linkValidator` | `{}` | more [starlight-links-validator options](https://starlight-links-validator.vercel.app/configuration/), such as `errorOnRelativeLinks: false` for a page that embeds a README |
